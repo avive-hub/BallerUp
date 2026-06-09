@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<!-- saved from url=(0043)file:///C:/Users/avivy/Downloads/index.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BallerUp">
+<title>BallerUp</title>
+<link href="./BallerUp_files/css2" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--orange:#FF6B35;--blue:#38BDF8;--green:#4ADE80;--red:#E63946;--bg:#0d0d14;--card:rgba(255,255,255,0.06);--border:rgba(255,255,255,0.09);}
+html,body{height:100%;background:var(--bg);color:#f0ece4;font-family:'Inter',sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent;}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes sheet{from{transform:translateY(50px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* header */
+#header{padding:env(safe-area-inset-top,20px) 18px 14px;padding-top:calc(env(safe-area-inset-top,0px) + 20px);background:linear-gradient(180deg,#13131f,var(--bg));border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+#header-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#wordmark{font-family:'Barlow Condensed',sans-serif;font-size:32px;font-weight:700;letter-spacing:.05em;line-height:1;}
+#wordmark span{color:var(--orange);}
+#sub{font-size:10px;color:#555;margin-top:3px;letter-spacing:.06em;}
+#save{font-size:10px;height:14px;margin-top:2px;}
+#ring-wrap{position:relative;width:84px;height:84px;flex-shrink:0;}
+#ring-wrap svg{transform:rotate(-90deg);}
+#ring-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+#pct{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:700;line-height:1;}
+#pct-label{font-size:9px;color:#555;letter-spacing:.05em;}
+#menu-btn{background:rgba(255,255,255,0.07);border:1px solid var(--border);border-radius:10px;padding:8px 10px;cursor:pointer;color:#aaa;display:flex;align-items:center;flex-shrink:0;}
+#progress{margin-top:10px;height:3px;background:rgba(255,255,255,0.06);border-radius:99px;overflow:hidden;}
+#progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--orange),var(--red));border-radius:99px;transition:width .5s ease;}
+
+/* banner */
+#banner{display:none;margin:14px 18px 0;padding:13px 16px;background:rgba(74,222,128,.09);border:1px solid rgba(74,222,128,.28);border-radius:14px;align-items:center;gap:12px;}
+
+/* tasks */
+#tasklist{padding:16px 18px 0;}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.sec-bar{width:3px;height:13px;border-radius:99px;margin-right:7px;flex-shrink:0;}
+.sec-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;}
+.sec-count{font-size:10px;color:#555;font-weight:600;}
+.task{border-radius:16px;overflow:hidden;margin-bottom:9px;border:1.5px solid var(--tc);background:rgba(255,255,255,.065);transition:opacity .2s;animation:up .3s ease both;}
+.task.done{opacity:.5;background:rgba(255,255,255,.03)!important;border-color:rgba(255,255,255,.06)!important;}
+.task-row{display:flex;align-items:center;gap:13px;padding:14px 15px;cursor:pointer;user-select:none;}
+.task-emoji{font-size:24px;flex-shrink:0;}
+.task-name{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;color:#f0ece4;line-height:1.1;}
+.task.done .task-name{color:#555;}
+.task-short{font-size:11px;font-weight:600;margin-top:3px;color:var(--tc);}
+.task.done .task-short{color:#444;}
+.task-cb{width:30px;height:30px;border-radius:8px;border:2px solid #444;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:all .2s;color:#fff;font-size:15px;line-height:1;}
+.task-cb.on{background:var(--tc)!important;border-color:var(--tc)!important;}
+.task-desc{padding:10px 15px 14px 52px;font-size:13px;color:#8a8880;line-height:1.65;border-top:1px solid rgba(255,255,255,.05);display:none;}
+.task-desc.open{display:block;}
+.hint{text-align:center;font-size:10px;color:#222;margin:4px 0 12px;}
+
+/* drawer */
+#drawer{position:fixed;inset:0;z-index:200;display:none;}
+#drawer.open{display:block;}
+#d-bg{position:absolute;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(5px);}
+#d-sheet{position:absolute;bottom:0;left:0;right:0;background:#111118;border-radius:20px 20px 0 0;border:1px solid var(--border);max-height:88vh;display:flex;flex-direction:column;animation:sheet .3s ease;padding-bottom:env(safe-area-inset-bottom,0px);}
+#d-handle{display:flex;justify-content:center;padding:10px 0 4px;}
+#d-handle div{width:32px;height:4px;border-radius:99px;background:#2e2e2e;}
+#d-top{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 14px;}
+#d-title{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;}
+#d-close{background:rgba(255,255,255,.07);border:none;border-radius:9px;padding:5px 7px;cursor:pointer;color:#aaa;display:flex;}
+#d-body{overflow-y:auto;flex:1;padding:0 18px 36px;}
+.d-card{background:rgba(255,255,255,.04);border-radius:14px;padding:13px 15px;margin-bottom:10px;}
+.d-row{display:flex;align-items:center;gap:10px;padding:11px 13px;background:rgba(255,255,255,.04);border-radius:11px;margin-bottom:7px;}
+.log-card{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:13px;padding:12px 14px;margin-bottom:9px;}
+.chip{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;margin:2px;display:inline-block;}
+.mbtn{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:13px;padding:14px 15px;cursor:pointer;text-align:left;display:flex;align-items:center;gap:12px;width:100%;margin-bottom:9px;color:#f0ece4;font-family:'Inter',sans-serif;}
+button{font-family:'Inter',sans-serif;}
+</style>
+</head>
+<body>
+
+<div style="min-height:100vh;max-width:480px;margin:0 auto;padding-bottom:40px;">
+
+  <!-- HEADER -->
+  <div id="header">
+    <div id="header-row">
+      <div style="flex:1;">
+        <div id="wordmark">BALLER<span>UP</span></div>
+        <div id="sub"><span style="color:#4ADE80;font-weight:700;">WK 1 · BEGINNER</span> · MON, JUN 8 · 72D TO AAU</div>
+        <div id="save"></div>
+      </div>
+      <div id="ring-wrap">
+        <svg width="84" height="84">
+          <circle cx="42" cy="42" r="34" fill="none" stroke="#1a1a28" stroke-width="6"></circle>
+          <circle id="ring" cx="42" cy="42" r="34" fill="none" stroke="var(--orange)" stroke-width="6" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-linecap="round" style="transition: stroke-dashoffset 0.5s; filter: drop-shadow(rgba(255, 107, 53, 0.4) 0px 0px 6px); stroke-dashoffset: 213.6;"></circle>
+        </svg>
+        <div id="ring-inner">
+          <span id="pct" style="color: rgb(240, 236, 228);">0%</span>
+          <span id="pct-label">DONE</span>
+        </div>
+      </div>
+      <button id="menu-btn" onclick="openMenu()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div id="progress"><div id="progress-fill" style="width: 0%;"></div></div>
+  </div>
+
+  <!-- COMPLETE BANNER -->
+  <div id="banner" style="display: none;">
+    <span style="font-size:26px;">🔥</span>
+    <div>
+      <div style="font-family:&#39;Barlow Condensed&#39;,sans-serif;font-size:17px;font-weight:700;color:var(--green);">DAY COMPLETE — YOU DID THAT.</div>
+      <div style="font-size:11px;color:rgba(74,222,128,.5);margin-top:2px;">New tasks drop at midnight. Rest up. 💪</div>
+    </div>
+  </div>
+
+  <!-- TASK LIST -->
+  <div id="tasklist"><div style="margin-bottom: 20px;">
+      <div class="sec-head">
+        <div style="display:flex;align-items:center;">
+          <div class="sec-bar" style="background:#FF6B35;"></div>
+          <span class="sec-name" style="color:#FF6B35;">FITNESS</span>
+        </div>
+        <span class="sec-count" id="cnt-fitness">0/2</span>
+      </div><div class="task" style="--tc: #FF6B35; animation-delay: 0s;">
+        <div class="task-row" onclick="toggleDesc(&#39;desc-f2&#39;)">
+          <span class="task-emoji">🐕</span>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name">Dog Walk</div>
+            <div class="task-short">20 min · steady pace</div>
+          </div>
+          <button class="task-cb" id="cb-f2" onclick="event.stopPropagation();tap(&#39;f2&#39;,&#39;fitness&#39;)">
+            
+          </button>
+        </div>
+        <div class="task-desc" id="desc-f2">20-min walk with your dog. Don't stop. Steady low-intensity cardio is the #1 fat burner at your age.</div></div><div class="task" style="--tc: #FF6B35; animation-delay: 0.05s;">
+        <div class="task-row" onclick="toggleDesc(&#39;desc-f1&#39;)">
+          <span class="task-emoji">🏃</span>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name">Treadmill Walk</div>
+            <div class="task-short">10 min · low incline</div>
+          </div>
+          <button class="task-cb" id="cb-f1" onclick="event.stopPropagation();tap(&#39;f1&#39;,&#39;fitness&#39;)">
+            
+          </button>
+        </div>
+        <div class="task-desc" id="desc-f1">Walk at a comfortable pace, low incline, 10 minutes. Just breathe steady. This is your fat-burning foundation.</div></div></div><div style="margin-bottom: 20px;">
+      <div class="sec-head">
+        <div style="display:flex;align-items:center;">
+          <div class="sec-bar" style="background:#38BDF8;"></div>
+          <span class="sec-name" style="color:#38BDF8;">BASKETBALL</span>
+        </div>
+        <span class="sec-count" id="cnt-basketball">0/2</span>
+      </div><div class="task" style="--tc: #38BDF8; animation-delay: 0.15s;">
+        <div class="task-row" onclick="toggleDesc(&#39;desc-b2&#39;)">
+          <span class="task-emoji">📺</span>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name">Film: Embiid Post Moves</div>
+            <div class="task-short">10 min · YouTube</div>
+          </div>
+          <button class="task-cb" id="cb-b2" onclick="event.stopPropagation();tap(&#39;b2&#39;,&#39;basketball&#39;)">
+            
+          </button>
+        </div>
+        <div class="task-desc" id="desc-b2">Search 'Joel Embiid post moves highlights'. Watch how he catches, pivots, and faces up. You're learning a language right now.</div></div><div class="task" style="--tc: #38BDF8; animation-delay: 0.2s;">
+        <div class="task-row" onclick="toggleDesc(&#39;desc-b3&#39;)">
+          <span class="task-emoji">🏀</span>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name">Mikan Drill</div>
+            <div class="task-short">2 sets of 8</div>
+          </div>
+          <button class="task-cb" id="cb-b3" onclick="event.stopPropagation();tap(&#39;b3&#39;,&#39;basketball&#39;)">
+            
+          </button>
+        </div>
+        <div class="task-desc" id="desc-b3">Alternate layups from each side without letting the ball hit the ground. Go slow. Most important big man drill there is.</div></div></div><div style="margin-bottom: 20px;">
+      <div class="sec-head">
+        <div style="display:flex;align-items:center;">
+          <div class="sec-bar" style="background:#4ADE80;"></div>
+          <span class="sec-name" style="color:#4ADE80;">LIFE</span>
+        </div>
+        <span class="sec-count" id="cnt-life">0/2</span>
+      </div><div class="task" style="--tc: #4ADE80; animation-delay: 0.3s;">
+        <div class="task-row" onclick="toggleDesc(&#39;desc-l4&#39;)">
+          <span class="task-emoji">😴</span>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name">Lights Out by 9:30 PM</div>
+            <div class="task-short">Sleep = growth hormone</div>
+          </div>
+          <button class="task-cb" id="cb-l4" onclick="event.stopPropagation();tap(&#39;l4&#39;,&#39;life&#39;)">
+            
+          </button>
+        </div>
+        <div class="task-desc" id="desc-l4">Your body builds muscle and burns fat while you sleep. 9:30 PM. Phone down. This is literally how you get bigger and faster.</div></div><div class="task" style="--tc: #4ADE80; animation-delay: 0.35s;">
+        <div class="task-row" onclick="toggleDesc(&#39;desc-l2&#39;)">
+          <span class="task-emoji">🍽️</span>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name">Do the Dishes</div>
+            <div class="task-short">Without being asked</div>
+          </div>
+          <button class="task-cb" id="cb-l2" onclick="event.stopPropagation();tap(&#39;l2&#39;,&#39;life&#39;)">
+            
+          </button>
+        </div>
+        <div class="task-desc" id="desc-l2">Clean up after a meal on your own. No prompting. Team players do what needs to be done without being told.</div></div></div><p class="hint">TAP TASK FOR INSTRUCTIONS · CHECKBOX TO COMPLETE</p></div>
+</div>
+
+<!-- MENU DRAWER -->
+<div id="drawer">
+  <div id="d-bg" onclick="closeMenu()"></div>
+  <div id="d-sheet">
+    <div id="d-handle"><div></div></div>
+    <div id="d-top">
+      <span id="d-title">MENU</span>
+      <button id="d-close" onclick="closeMenu()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <div id="d-body"></div>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ────────────────────────────────────────────────────
+const START = new Date("2026-06-08"); // fresh start today
+const GOAL  = new Date("2026-08-20");
+const CC = {fitness:"#FF6B35", basketball:"#38BDF8", life:"#4ADE80"};
+const CB = {fitness:"rgba(255,107,53,.13)", basketball:"rgba(56,189,248,.11)", life:"rgba(74,222,128,.11)"};
+const TL = {1:"BEGINNER", 2:"INTERMEDIATE", 3:"ADVANCED"};
+const TC = {1:"#4ADE80", 2:"#FF6B35", 3:"#E63946"};
+
+// ── TASKS ────────────────────────────────────────────────────────
+const FITNESS = [
+  {id:"f1",tier:1,emoji:"🏃",title:"Treadmill Walk",short:"10 min · low incline",desc:"Walk at a comfortable pace, low incline, 10 minutes. Just breathe steady. This is your fat-burning foundation."},
+  {id:"f2",tier:1,emoji:"🐕",title:"Dog Walk",short:"20 min · steady pace",desc:"20-min walk with your dog. Don't stop. Steady low-intensity cardio is the #1 fat burner at your age."},
+  {id:"f3",tier:1,emoji:"💪",title:"Dumbbell Basics",short:"2 sets · 2-lb weights",desc:"2 sets: 10 bicep curls + 10 shoulder presses. Rest 60 sec between. Start building those arms."},
+  {id:"f4",tier:1,emoji:"🦵",title:"Bodyweight Circuit",short:"2 rounds",desc:"2 rounds: 10 squats + 6 pushups + 15 jumping jacks + 10 sec wall sit. Big man legs start here."},
+  {id:"f5",tier:1,emoji:"🧱",title:"Core Intro",short:"2 sets · floor work",desc:"2 sets: 15 sec plank + 10 crunches + 8 leg raises. Slow and controlled. Core = every post move."},
+  {id:"f6",tier:2,emoji:"🏃",title:"Treadmill Intervals",short:"15 min · walk then jog",desc:"2 min walk → 1 min jog, repeat for 15 min. You should be slightly out of breath on the jog. This is where real stamina is built."},
+  {id:"f7",tier:2,emoji:"🐕",title:"Dog Walk Hustle",short:"25 min · brisk",desc:"25-min walk faster than comfortable. Heart rate elevated the whole time. No stopping."},
+  {id:"f8",tier:2,emoji:"💪",title:"Dumbbell Circuit",short:"3 sets · 2-lb weights",desc:"3 sets: 12 curls + 12 shoulder presses + 15 front raises. Rest 45 sec. You should feel it by set 3."},
+  {id:"f9",tier:2,emoji:"🦵",title:"Bodyweight Power",short:"3 rounds",desc:"3 rounds: 12 squats + 8 pushups + 20 jumping jacks + 20 sec wall sit + 10 lunges each leg. Rest 30 sec between."},
+  {id:"f10",tier:2,emoji:"⚡",title:"Lateral Shuffle Drill",short:"4 rounds · agility",desc:"Shuffle side to side 12x across your room, touch floor each end. 4 rounds, 20 sec rest. Big man footwork builder."},
+  {id:"f11",tier:3,emoji:"🏃",title:"Treadmill Endurance",short:"20 min · jog pace",desc:"20 straight minutes jogging. No walking breaks. This is game-conditioning level. You've earned this."},
+  {id:"f12",tier:3,emoji:"💪",title:"Dumbbell Superset",short:"4 sets · no rest inside",desc:"4 supersets: 15 curls + 15 shoulder presses + 20 front raises. Rest 45 sec between supersets only."},
+  {id:"f13",tier:3,emoji:"🦵",title:"Big Man Leg Destroyer",short:"4 rounds · intense",desc:"4 rounds: 20 squats + 12 pushups + 30 jumping jacks + 40 sec wall sit + 10 jump squats. This is what serious players do."},
+  {id:"f14",tier:3,emoji:"🧱",title:"Core Gauntlet",short:"4 sets · advanced",desc:"4 sets: 45 sec plank + 20 crunches + 20 leg raises + 15 glute bridges + 10 bicycle crunches. No excuses."},
+];
+const BASKETBALL = [
+  {id:"b1",tier:1,emoji:"🎯",title:"Form Shooting Basics",short:"30 shots · form only",desc:"30 shots. One focus: elbow under ball, snap the wrist, hold the follow-through on every single shot. Don't rush it."},
+  {id:"b2",tier:1,emoji:"📺",title:"Film: Embiid Post Moves",short:"10 min · YouTube",desc:"Search 'Joel Embiid post moves highlights'. Watch how he catches, pivots, and faces up. You're learning a language right now."},
+  {id:"b3",tier:1,emoji:"🏀",title:"Mikan Drill",short:"2 sets of 8",desc:"Alternate layups from each side without letting the ball hit the ground. Go slow. Most important big man drill there is."},
+  {id:"b4",tier:1,emoji:"🤲",title:"Post Catch Practice",short:"20 slow reps",desc:"Imagine catching a post entry pass. Seal your feet, chin the ball, feel the position. 20 slow reps in your room. Build the habit."},
+  {id:"b5",tier:2,emoji:"🎯",title:"Elbow Mid-Range Drill",short:"40 shots each elbow",desc:"Shoot 40 from each elbow (corners of the paint at free-throw line). Catch, set your feet, shoot. This is your bread-and-butter shot as a big."},
+  {id:"b6",tier:2,emoji:"🏀",title:"Mikan + Reverse Layup",short:"3 sets of 10",desc:"Mikan drill PLUS add reverse layups on each side. 3 sets of 10. Both hands. Get fluent."},
+  {id:"b7",tier:2,emoji:"📺",title:"Film: KAT Pick & Pop",short:"15 min · YouTube",desc:"Search 'Karl-Anthony Towns pick and pop'. Watch where he goes after the screen and how he catches and shoots in rhythm. That's YOUR move."},
+  {id:"b8",tier:2,emoji:"🤲",title:"Catch, Pivot & Face Up",short:"30 reps each side",desc:"Catch imaginary pass → pivot → face basket → jab step → shoot mid-range. 30 reps each side. Footwork separates good bigs from great ones."},
+  {id:"b9",tier:2,emoji:"🤝",title:"Box Out Drill",short:"3 sets of 12",desc:"Wide stance near wall, arms out, back into it. Seal. Explode up for the rebound. 3 sets of 12. You can't score what you don't get."},
+  {id:"b10",tier:2,emoji:"🏃",title:"Court Sprint Simulation",short:"10 sprints",desc:"Sprint 10x from one end of your space to the other. 20 sec rest between. Train getting up the floor faster than the other center."},
+  {id:"b11",tier:3,emoji:"🎯",title:"3-Point Shooting Drill",short:"50 shots · corners + wings",desc:"50 shots from 3: 15 left corner + 15 right corner + 10 left wing + 10 right wing. Feet set every time. Hold follow-through. Unguardable big."},
+  {id:"b12",tier:3,emoji:"🏀",title:"Full Post Combo Drill",short:"50 reps · full arsenal",desc:"50 reps cycling: catch & face up → drop step → up & under → shot fake + mid-range. Mix them. You have a real post game now."},
+  {id:"b13",tier:3,emoji:"📺",title:"Film: Jokic IQ",short:"20 min · deep study",desc:"Search 'Jokic pick and roll passing highlights'. Watch where he looks BEFORE he catches the ball. That's elite IQ. Study it."},
+  {id:"b14",tier:3,emoji:"🎯",title:"Pull-Up Mid-Range",short:"40 reps off the dribble",desc:"2 dribbles from the elbow, pull up and shoot. 20 left, 20 right. Your base is strong enough now to add movement to your shot."},
+];
+const LIFE = [
+  {id:"l1",tier:1,emoji:"📓",title:"Journal Entry",short:"5 sentences",desc:"Write 5 sentences: what you did today, how you feel physically, one thing you're proud of, one thing to improve."},
+  {id:"l2",tier:1,emoji:"🍽️",title:"Do the Dishes",short:"Without being asked",desc:"Clean up after a meal on your own. No prompting. Team players do what needs to be done without being told."},
+  {id:"l3",tier:1,emoji:"💧",title:"Drink 6 Glasses of Water",short:"Tally mark each one",desc:"Track every glass with a tally mark. Hydration = faster legs and sharper focus. Replace one soda with water today."},
+  {id:"l4",tier:1,emoji:"😴",title:"Lights Out by 9:30 PM",short:"Sleep = growth hormone",desc:"Your body builds muscle and burns fat while you sleep. 9:30 PM. Phone down. This is literally how you get bigger and faster."},
+  {id:"l5",tier:1,emoji:"🧘",title:"Stretch for 5 Minutes",short:"Full body",desc:"Hamstrings, quads, hips, shoulders. Big men who skip stretching break down by game 3. Don't be that guy."},
+  {id:"l6",tier:2,emoji:"📓",title:"Deep Journal",short:"8–10 sentences",desc:"Write: what you ate, energy during workout, one basketball skill you improved, one way you were a better person today. Be specific."},
+  {id:"l7",tier:2,emoji:"🥗",title:"Eat Clean All Day",short:"No chips or soda",desc:"Replace junk with real food. One full clean day. Your body is literally changing right now — don't slow it down."},
+  {id:"l8",tier:2,emoji:"📚",title:"Read for 15 Minutes",short:"Mental health + focus",desc:"Any book you enjoy. Reading lowers stress hormones and sharpens decision-making under pressure. Both matter on the court."},
+  {id:"l9",tier:2,emoji:"🙏",title:"Gratitude Check",short:"Write 3 things",desc:"Write 3 specific things you're grateful for today. Coaches notice grateful, coachable players. Attitude is a skill — train it."},
+  {id:"l10",tier:3,emoji:"📓",title:"Progress Journal",short:"Rate yourself 1–10",desc:"Rate yourself: conditioning, shooting, post moves, diet, sleep. Write why for each score. You've been at this for weeks — be honest."},
+  {id:"l11",tier:3,emoji:"🎯",title:"Visualize the Tryout",short:"10 min · eyes closed",desc:"Close your eyes for 10 full minutes. Run through your AAU tryout start to finish — first impression, first possession, first shot. See yourself making it."},
+  {id:"l12",tier:3,emoji:"📚",title:"Read + Reflect",short:"20 min + one journal note",desc:"Read 20 min then write one sentence about what you read and one way it connects to basketball or your life. Athletes who reflect grow faster."},
+];
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function fmtDate(k) {
+  const [y,m,d] = k.split("-");
+  return new Date(+y,+m-1,+d).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+}
+function daysLeft() { return Math.max(0, Math.ceil((GOAL - new Date()) / 86400000)); }
+function getWeek()  { return Math.min(10, Math.max(1, Math.floor((new Date()-START)/(7*86400000))+1)); }
+function getTier(w) { return w<=3?1:w<=6?2:3; }
+
+function shuffle(arr, seed) {
+  const a = [...arr]; let s = Math.max(1, seed>>>0);
+  for (let i=a.length-1;i>0;i--) {
+    s=(Math.imul(s^(s>>>15),s|1)>>>0);
+    s=(s^(s+Math.imul(s^(s>>>7),s|61)))>>>0;
+    s=(s^(s>>>14))>>>0;
+    const j=s%(i+1); [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function getDailyTasks(dateKey, week) {
+  const seed = dateKey.split("").reduce((a,c)=>a+c.charCodeAt(0)*31,0);
+  const tier = getTier(week);
+  const fitN  = week>=7?3:2;
+  const ballN = week>=4?3:2;
+  function pick(pool, n, off) {
+    const el=pool.filter(t=>t.tier<=tier), cu=pool.filter(t=>t.tier===tier);
+    const sh=shuffle(el,seed+off), cs=shuffle(cu,seed+off+500);
+    const r=[]; if(cs.length) r.push(cs[0]);
+    for(const t of sh){if(r.length>=n)break;if(!r.some(x=>x.id===t.id))r.push(t);}
+    return r.slice(0,n).map(t=>({...t,cat:pool===FITNESS?"fitness":pool===BASKETBALL?"basketball":"life"}));
+  }
+  return [...pick(FITNESS,fitN,0),...pick(BASKETBALL,ballN,100),...pick(LIFE,2,200)];
+}
+
+// ── INDEXEDDB (saves forever — survives closing Safari) ──────────
+let _db = null;
+function openDB() {
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open("ballerup_v1",1);
+    r.onupgradeneeded = e => e.target.result.createObjectStore("store");
+    r.onsuccess = e => { _db=e.target.result; res(); };
+    r.onerror   = () => rej();
+  });
+}
+function dbGet(k) {
+  return new Promise(res=>{
+    try {
+      const r=_db.transaction("store","readonly").objectStore("store").get(k);
+      r.onsuccess=()=>res(r.result??null); r.onerror=()=>res(null);
+    } catch { res(null); }
+  });
+}
+function dbSet(k,v) {
+  return new Promise(res=>{
+    try {
+      const tx=_db.transaction("store","readwrite");
+      tx.objectStore("store").put(v,k);
+      tx.oncomplete=()=>res(true); tx.onerror=()=>res(false);
+    } catch { res(false); }
+  });
+}
+
+// ── STATE ────────────────────────────────────────────────────────
+const WEEK  = getWeek();
+const TIER  = getTier(WEEK);
+const DKEY  = todayKey();
+const TASKS = getDailyTasks(DKEY, WEEK);
+let history = {}, done = {};
+
+// ── UI ───────────────────────────────────────────────────────────
+function updateHeader() {
+  const dc  = TASKS.filter(t=>done[t.id]).length;
+  const pct = Math.round(dc/TASKS.length*100);
+  document.getElementById("sub").innerHTML =
+    `<span style="color:${TC[TIER]};font-weight:700;">WK ${WEEK} · ${TL[TIER]}</span> · ${fmtDate(DKEY).toUpperCase()} · ${daysLeft()}D TO AAU`;
+  document.getElementById("ring").style.strokeDashoffset = 213.6*(1-pct/100);
+  document.getElementById("pct").textContent  = pct+"%";
+  document.getElementById("pct").style.color  = pct===100?"var(--green)":"#f0ece4";
+  document.getElementById("progress-fill").style.width = pct+"%";
+  document.getElementById("banner").style.display = pct===100?"flex":"none";
+}
+
+function renderTasks() {
+  const list = document.getElementById("tasklist");
+  list.innerHTML = "";
+  [["fitness","FITNESS"],["basketball","BASKETBALL"],["life","LIFE"]].forEach(([cat,label],si)=>{
+    const tasks = TASKS.filter(t=>t.cat===cat);
+    const color = CC[cat];
+    const sec   = document.createElement("div");
+    sec.style.marginBottom = "20px";
+    sec.innerHTML = `
+      <div class="sec-head">
+        <div style="display:flex;align-items:center;">
+          <div class="sec-bar" style="background:${color};"></div>
+          <span class="sec-name" style="color:${color};">${label}</span>
+        </div>
+        <span class="sec-count" id="cnt-${cat}">${tasks.filter(t=>done[t.id]).length}/${tasks.length}</span>
+      </div>`;
+    tasks.forEach((task,i)=>{
+      const isDone = !!done[task.id];
+      const card   = document.createElement("div");
+      card.className = "task"+(isDone?" done":"");
+      card.style.cssText = `--tc:${color};animation-delay:${(si*3+i)*.05}s;`;
+      if(isDone) card.style.borderColor="rgba(255,255,255,.06)";
+      card.innerHTML = `
+        <div class="task-row" onclick="toggleDesc('desc-${task.id}')">
+          <span class="task-emoji">${task.emoji}</span>
+          <div style="flex:1;min-width:0;">
+            <div class="task-name">${task.title}</div>
+            <div class="task-short">${task.short}</div>
+          </div>
+          <button class="task-cb${isDone?" on":""}" id="cb-${task.id}"
+            onclick="event.stopPropagation();tap('${task.id}','${cat}')">
+            ${isDone?"✓":""}
+          </button>
+        </div>
+        <div class="task-desc" id="desc-${task.id}">${task.desc}</div>`;
+      sec.appendChild(card);
+    });
+    list.appendChild(sec);
+  });
+  list.innerHTML += `<p class="hint">TAP TASK FOR INSTRUCTIONS · CHECKBOX TO COMPLETE</p>`;
+}
+
+function toggleDesc(id){ document.getElementById(id).classList.toggle("open"); }
+
+async function tap(id, cat) {
+  if(done[id]) delete done[id]; else done[id]=true;
+  history[DKEY] = done;
+  await dbSet("history", JSON.stringify(history));
+
+  const cb   = document.getElementById("cb-"+id);
+  const card = cb.closest(".task");
+  const color= CC[cat];
+  if(done[id]){
+    card.classList.add("done"); card.style.borderColor="rgba(255,255,255,.06)";
+    cb.classList.add("on"); cb.textContent="✓";
+  } else {
+    card.classList.remove("done"); card.style.borderColor=color;
+    cb.classList.remove("on"); cb.textContent="";
+  }
+  const ct = TASKS.filter(t=>t.cat===cat);
+  document.getElementById("cnt-"+cat).textContent =
+    ct.filter(t=>done[t.id]).length+"/"+ct.length;
+  updateHeader();
+
+  const ss = document.getElementById("save");
+  ss.innerHTML = `<span style="color:rgba(74,222,128,.7);">✓ saved</span>`;
+  setTimeout(()=>ss.innerHTML="", 1600);
+}
+
+// ── MENU ─────────────────────────────────────────────────────────
+let mp = "main";
+function openMenu()  { mp="main"; rmp(); document.getElementById("drawer").classList.add("open"); }
+function closeMenu() { document.getElementById("drawer").classList.remove("open"); }
+function mg(p)       { mp=p; rmp(); }
+function goBack()    { mp="main"; rmp(); }
+
+const TIPS = [
+  {e:"🎯",t:"The Elbow Is Your Best Friend",b:"The elbow jumper is your most open shot as a big. Hit it consistently and defenders HAVE to come out — then you blow right past them."},
+  {e:"📺",t:"Study Cousins (Warriors Era)",b:"Watch how DMC spots up at the 3-point line when his teammates drive. Right spot, feet set, knock it down. That's your exact role."},
+  {e:"🦵",t:"Big Men Who Run WIN",b:"Sprint the floor faster than the other center and you get easy buckets all game long. Every treadmill session is building this directly."},
+  {e:"📚",t:"Reading Builds Your Mental Game",b:"Reading lowers stress hormones and sharpens decision-making under pressure. Smart athletes outperform distracted ones every single time."},
+  {e:"⚖️",t:"Losing Weight the Right Way at 12",b:"Don't crash diet — your body is still growing. Walk + treadmill burns fat, weights build muscle. Cut soda, eat real food, sleep 9 hours."},
+  {e:"🧠",t:"Be Coachable — That Gets the Spot",b:"AAU coaches watch attitude way more than stats at tryouts. Hustle every play, do what you're told immediately, ask good questions. That earns the roster spot."},
+];
+
+function rmp() {
+  const title = document.getElementById("d-title");
+  const body  = document.getElementById("d-body");
+  const back  = `<button onclick="goBack()" style="background:none;border:none;color:#aaa;cursor:pointer;font-size:13px;font-family:'Inter',sans-serif;">← Back</button>`;
+
+  if(mp==="main"){
+    title.textContent="MENU";
+    body.innerHTML=`
+      <div class="d-card" style="border:1px solid ${TC[TIER]}33;display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+        <span style="font-size:20px;">📈</span>
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:${TC[TIER]};">WEEK ${WEEK} · ${TL[TIER]}</div>
+          <div style="font-size:11px;color:#555;margin-top:2px;">Gets harder every 3 weeks automatically</div>
+        </div>
+      </div>
+      ${mbtn("💡","Big Man Tips","Shooting, film & conditioning","tips")}
+      ${mbtn("🎯","Your Goal","AAU target & your profile","goal")}
+      ${mbtn("📅","Day Log","Every past day you completed","log")}`;
+  }
+  else if(mp==="tips"){
+    title.innerHTML=back;
+    body.innerHTML=TIPS.map(x=>`
+      <div class="d-card">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:#f0ece4;margin-bottom:5px;">${x.e} ${x.t}</div>
+        <p style="font-size:13px;color:#888;line-height:1.65;margin:0;">${x.b}</p>
+      </div>`).join("");
+  }
+  else if(mp==="goal"){
+    title.innerHTML=back;
+    const rows=[["⚖️","Starting Weight","160 lbs"],["📏","Height","5'6\""],["🏀","Position","Center / Big Man"],["🎯","Goal Date","August 20, 2026"],["⏳","Days Left",daysLeft()+" days"],["📈","Current Week","Week "+WEEK+" — "+TL[TIER]],["🛠️","Equipment","Treadmill · 2-lb weights · Dog"]];
+    body.innerHTML=`
+      <div style="background:linear-gradient(135deg,rgba(255,107,53,.15),transparent);border:1px solid rgba(255,107,53,.25);border-radius:15px;padding:18px;margin-bottom:14px;text-align:center;">
+        <div style="font-size:40px;margin-bottom:6px;">🏀</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:24px;font-weight:700;color:var(--orange);">THE MISSION</div>
+        <p style="font-size:13px;color:#999;margin-top:8px;line-height:1.65;">Make the AAU roster by <strong style="color:#f0ece4;">August 20, 2026</strong> as a stretch big who dominates inside, hits mid-range, and shoots 3s.</p>
+      </div>
+      ${rows.map(([ic,lb,vl])=>`
+        <div class="d-row">
+          <span style="font-size:18px;">${ic}</span>
+          <div>
+            <div style="font-size:9px;color:#555;text-transform:uppercase;letter-spacing:.08em;">${lb}</div>
+            <div style="font-size:14px;color:#f0ece4;font-weight:600;margin-top:2px;">${vl}</div>
+          </div>
+        </div>`).join("")}`;
+  }
+  else if(mp==="log"){
+    title.innerHTML=back;
+    const keys=Object.keys(history).sort().reverse();
+    if(!keys.length){
+      body.innerHTML=`<div style="text-align:center;color:#555;padding-top:36px;font-size:13px;">No past days yet.<br>Complete today's tasks to start your log!</div>`;
+      return;
+    }
+    body.innerHTML=keys.map(key=>{
+      const dd=history[key]||{};
+      const w=Math.max(1,Math.min(10,Math.floor((new Date(key)-START)/(7*86400000))+1));
+      const ts=getDailyTasks(key,w);
+      const dc=ts.filter(t=>dd[t.id]).length;
+      const p=Math.round(dc/ts.length*100);
+      return`<div class="log-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;">
+          <div style="font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:700;color:#f0ece4;">${fmtDate(key)}</div>
+          <div style="font-size:11px;font-weight:700;color:${p===100?"var(--green)":p>=50?"var(--orange)":"#555"};">${p===100?"🔥 COMPLETE":`${dc}/${ts.length} done`}</div>
+        </div>
+        <div>${ts.map(t=>`<span class="chip" style="background:${dd[t.id]?CB[t.cat]:"rgba(255,255,255,.03)"};color:${dd[t.id]?CC[t.cat]:"#3a3a3a"};border:1px solid ${dd[t.id]?CC[t.cat]+"44":"rgba(255,255,255,.04)"};">${dd[t.id]?"✓ ":""}${t.title}</span>`).join("")}</div>
+      </div>`;
+    }).join("");
+  }
+}
+
+function mbtn(e,l,s,p){
+  return`<button class="mbtn" onclick="mg('${p}')">
+    <span style="font-size:22px;">${e}</span>
+    <div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;">${l}</div>
+      <div style="font-size:11px;color:#666;margin-top:2px;">${s}</div>
+    </div>
+    <span style="margin-left:auto;color:#444;font-size:18px;">›</span>
+  </button>`;
+}
+
+// ── BOOT ─────────────────────────────────────────────────────────
+async function boot() {
+  await openDB();
+  const raw = await dbGet("history");
+  if(raw){ try{ history=JSON.parse(raw); done=history[DKEY]||{}; }catch{} }
+  updateHeader();
+  renderTasks();
+}
+boot();
+</script>
+
+
+</body></html>
